@@ -204,7 +204,7 @@ export default function EventPage({
                       onClick={() => setPick(chosen ? null : t.id)}
                       className={`flex h-14 items-center justify-between rounded-2xl px-5 text-left text-[15px] ${
                         chosen
-                          ? 'bg-accent font-bold text-white'
+                          ? 'bg-ink font-bold text-white'
                           : taken
                             ? 'bg-line/50 text-sub'
                             : 'border border-line bg-card font-semibold'

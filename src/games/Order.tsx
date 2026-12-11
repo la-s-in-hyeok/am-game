@@ -78,7 +78,7 @@ export default function Order({ onDone }: GameProps) {
           ))}
         </div>
         {count > 0 && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-ink/90 text-8xl font-bold">
+          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-ink text-8xl font-bold">
             {count}
           </div>
         )}

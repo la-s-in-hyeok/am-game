@@ -32,7 +32,7 @@ export default function Records({ state }: { state: State }) {
               <tr key={r.p.id} className="border-b border-line last:border-0">
                 <td className="max-w-[7rem] truncate py-3.5 pl-5 font-semibold">{r.p.name}</td>
                 <td className="py-3.5 text-center tabular-nums">{r.first}</td>
-                <td className="py-3.5 text-center font-bold tabular-nums text-accent">{r.last}</td>
+                <td className={`py-3.5 text-center font-bold tabular-nums ${r.last > 0 ? 'text-accent' : 'text-sub'}`}>{r.last}</td>
                 <td className="py-3.5 text-center tabular-nums">{r.tasks}</td>
                 <td className="py-3.5 pr-5 text-center tabular-nums text-sub">{r.games}</td>
               </tr>
