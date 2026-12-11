@@ -207,7 +207,9 @@ export default function EventPage({
                           ? 'bg-ink font-bold text-white'
                           : taken
                             ? 'bg-line/50 text-sub'
-                            : 'border border-line bg-card font-semibold'
+                            : myTurn
+                              ? 'border border-line bg-card font-semibold'
+                              : 'border border-line text-ink/80'
                       }`}
                     >
                       <span className="truncate">{t.title}</span>

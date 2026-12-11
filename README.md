@@ -16,7 +16,7 @@ npm run build   # .env 에 VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (출석부�
 
 ## 닉네임을 잘못 만들었을 때 (SQL Editor)
 
-닉네임은 5개까지만 만들 수 있다. 오타 닉네임을 지우려면 (그 이름으로 게임한 기록이 없을 때):
+닉네임은 5개까지만 만들 수 있다. 오타 닉네임을 지우려면 (그 이름으로 게임하거나 행사를 만든 적이 없을 때):
 
 ```sql
 delete from public.game_players where name = '잘못된이름';
@@ -26,4 +26,11 @@ delete from public.game_players where name = '잘못된이름';
 
 ```sql
 update public.game_players set name = '새이름' where name = '옛이름';
+```
+
+## 기록 전부 지우기 (순서 지킬 것)
+
+```sql
+delete from public.game_events;   -- 할 일·점수도 같이 지워짐
+delete from public.game_players;
 ```
