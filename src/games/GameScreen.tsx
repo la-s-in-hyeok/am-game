@@ -47,7 +47,7 @@ export default function GameScreen({
     setSending(true)
     setError('')
     try {
-      await api.submit(me, event.id, r.score, r.detail)
+      await api.submit(me, event.id, r.score, { ...r.detail, game: event.game })
       setSent(true)
     } catch (e) {
       // 다시 보낼 때 '이미 했어요'면 앞 요청이 서버에 들어간 것

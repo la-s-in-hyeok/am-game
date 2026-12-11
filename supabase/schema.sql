@@ -279,6 +279,10 @@ begin
   if not found then
     raise exception 'GAME_NO_EVENT' using errcode = 'P0001';
   end if;
+  -- 하는 사이에 게임 종류가 바뀌었으면 받지 않음
+  if (p_detail->>'game') is distinct from (select game from game_events where id = p_event) then
+    raise exception 'GAME_CHANGED' using errcode = 'P0001';
+  end if;
   if exists (select 1 from game_scores where event_id = p_event and player_id = p_me) then
     raise exception 'GAME_ALREADY' using errcode = 'P0001';
   end if;

@@ -53,6 +53,7 @@ const MESSAGES: Record<string, string> = {
   GAME_TASK_TAKEN: '이미 누가 가져간 일이에요',
   GAME_SCORE: '기록이 이상해요. 다시 해 주세요',
   GAME_KIND: '게임을 골라 주세요',
+  GAME_CHANGED: '게임이 바뀌었어요. 나갔다가 다시 해 주세요',
 }
 
 export class ApiError extends Error {

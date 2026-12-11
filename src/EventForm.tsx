@@ -60,8 +60,8 @@ export default function EventForm({
         className={input}
       />
 
-      <div className="mt-7 mb-2 text-sm font-medium text-sub">게임</div>
-      <div className="grid grid-cols-2 gap-2">
+      <div id="game-label" className="mt-7 mb-2 text-sm font-medium text-sub">게임</div>
+      <div role="group" aria-labelledby="game-label" className="grid grid-cols-2 gap-2">
         {GAME_IDS.map((g) => (
           <button
             key={g}

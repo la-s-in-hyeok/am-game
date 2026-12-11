@@ -29,6 +29,7 @@ export default function NameScreen({
           <button
             key={p.id}
             onClick={() => onPick(p.id)}
+            aria-pressed={p.id === me}
             className={`h-16 truncate rounded-2xl px-5 text-left text-[18px] font-semibold ${
               p.id === me ? 'bg-ink text-white' : 'border border-line bg-card active:bg-paper'
             }`}
