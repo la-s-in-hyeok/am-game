@@ -41,9 +41,7 @@ const URL = import.meta.env.VITE_SUPABASE_URL as string
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
 const MESSAGES: Record<string, string> = {
-  GAME_WHO: '닉네임을 다시 골라 주세요',
-  GAME_NAME: '닉네임은 1~12자로 써 주세요',
-  GAME_PLAYERS_FULL: '이미 5명이 다 있어요',
+  GAME_WHO: '이름을 다시 골라 주세요',
   GAME_TITLE: '행사 이름을 1~40자로 써 주세요',
   GAME_TASK_LONG: '할 일은 40자까지 써 주세요',
   GAME_TASK_COUNT: '할 일을 1~5개 넣어 주세요',
@@ -54,6 +52,7 @@ const MESSAGES: Record<string, string> = {
   GAME_NOT_TURN: '지금은 내 차례가 아니에요',
   GAME_TASK_TAKEN: '이미 누가 가져간 일이에요',
   GAME_SCORE: '기록이 이상해요. 다시 해 주세요',
+  GAME_KIND: '게임을 골라 주세요',
 }
 
 export class ApiError extends Error {
@@ -110,11 +109,10 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 export const api = {
   state: (me: string | null) => rpc<State>('game_state', { p_me: me }),
-  join: (name: string) => rpc<string>('game_join', { p_name: name }),
-  createEvent: (me: string, title: string, tasks: string[]) =>
-    rpc<string>('game_create_event', { p_me: me, p_title: title, p_tasks: tasks }),
-  updateEvent: (me: string, event: string, title: string, tasks: string[]) =>
-    rpc<null>('game_update_event', { p_me: me, p_event: event, p_title: title, p_tasks: tasks }),
+  createEvent: (me: string, title: string, tasks: string[], game: GameId) =>
+    rpc<string>('game_create_event', { p_me: me, p_title: title, p_tasks: tasks, p_game: game }),
+  updateEvent: (me: string, event: string, title: string, tasks: string[], game: GameId) =>
+    rpc<null>('game_update_event', { p_me: me, p_event: event, p_title: title, p_tasks: tasks, p_game: game }),
   deleteEvent: (me: string, event: string) => rpc<null>('game_delete_event', { p_me: me, p_event: event }),
   submit: (me: string, event: string, score: number, detail: Record<string, unknown>) =>
     rpc<null>('game_submit', { p_me: me, p_event: event, p_score: score, p_detail: detail }),

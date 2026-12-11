@@ -6,11 +6,11 @@ export default function Records({ state }: { state: State }) {
   const ranked = state.events.filter((e) => e.scores.length >= state.members)
   const done = state.events.filter((e) => e.done_at)
 
+  const places = Array.from({ length: state.members }, (_, i) => i)
   const rows = state.players.map((p) => ({
     p,
-    games: ranked.filter((e) => e.scores.some((s) => s.player === p.id)).length,
-    first: ranked.filter((e) => e.scores[0]?.player === p.id).length,
-    last: ranked.filter((e) => e.scores[e.scores.length - 1]?.player === p.id).length,
+    /** places[i] = (i+1)등 한 횟수 */
+    counts: places.map((i) => ranked.filter((e) => e.scores[i]?.player === p.id).length),
     tasks: state.events.reduce((n, e) => n + e.tasks.filter((t) => t.assignee === p.id).length, 0),
   }))
 
@@ -20,26 +20,35 @@ export default function Records({ state }: { state: State }) {
         <table className="w-full text-[15px]">
           <thead>
             <tr className="border-b border-line text-[13px] text-sub">
-              <th className="py-3 pl-5 text-left font-medium">닉네임</th>
-              <th className="py-3 font-medium">1등</th>
-              <th className="py-3 font-medium">꼴등</th>
-              <th className="py-3 font-medium">맡은 일</th>
-              <th className="py-3 pr-5 font-medium">게임</th>
+              <th className="py-3 pl-4 text-left font-medium">이름</th>
+              {places.map((i) => (
+                <th key={i} className="py-3 font-medium">
+                  {i + 1}등
+                </th>
+              ))}
+              <th className="py-3 pr-4 font-medium">맡은 일</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.p.id} className="border-b border-line last:border-0">
-                <td className="max-w-[7rem] truncate py-3.5 pl-5 font-semibold">{r.p.name}</td>
-                <td className="py-3.5 text-center tabular-nums">{r.first}</td>
-                <td className={`py-3.5 text-center font-bold tabular-nums ${r.last > 0 ? 'text-accent' : 'text-sub'}`}>{r.last}</td>
-                <td className="py-3.5 text-center tabular-nums">{r.tasks}</td>
-                <td className="py-3.5 pr-5 text-center tabular-nums text-sub">{r.games}</td>
+                <td className="max-w-[5rem] truncate py-3.5 pl-4 font-semibold">{r.p.name}</td>
+                {r.counts.map((n, i) => (
+                  <td
+                    key={i}
+                    className={`py-3.5 text-center tabular-nums ${
+                      n === 0 ? 'text-sub/60' : i === places.length - 1 ? 'font-bold text-accent' : ''
+                    }`}
+                  >
+                    {n}
+                  </td>
+                ))}
+                <td className="py-3.5 pr-4 text-center font-semibold tabular-nums">{r.tasks}</td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-sub">
+                <td colSpan={places.length + 2} className="py-10 text-center text-sub">
                   아직 기록이 없어요
                 </td>
               </tr>

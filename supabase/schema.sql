@@ -185,42 +185,37 @@ returns jsonb language sql stable security definer set search_path = public as $
   )
 $$;
 
--- 새 닉네임 (이미 있는 이름이면 그 사람으로)
-create or replace function public.game_join(p_name text)
-returns uuid language plpgsql security definer set search_path = public as $$
-declare
-  v_name text := btrim(coalesce(p_name, ''));
-  v_id   uuid;
+-- 이름은 미리 정해 둔 5명만 (서버에 직접 넣음). 예전 '새 닉네임' 함수는 없앰
+drop function if exists public.game_join(text);
+
+create or replace function public.game__check_game(p_game text)
+returns text language plpgsql immutable as $$
 begin
-  if char_length(v_name) < 1 or char_length(v_name) > 12 then
-    raise exception 'GAME_NAME' using errcode = 'P0001';
+  if p_game is null or p_game not in ('ten', 'reaction', 'order', 'center') then
+    raise exception 'GAME_KIND' using errcode = 'P0001';
   end if;
-  lock table game_players in share row exclusive mode;
-  select id into v_id from game_players where name = v_name;
-  if found then
-    return v_id;
-  end if;
-  if (select count(*) from game_players) >= public.game__members() then
-    raise exception 'GAME_PLAYERS_FULL' using errcode = 'P0001';
-  end if;
-  insert into game_players(name) values (v_name) returning id into v_id;
-  return v_id;
+  return p_game;
 end;
 $$;
 
-create or replace function public.game_create_event(p_me uuid, p_title text, p_tasks text[])
+-- 게임은 행사를 만드는 사람이 고름 (예전 무작위 함수는 없앰)
+drop function if exists public.game_create_event(uuid, text, text[]);
+drop function if exists public.game_update_event(uuid, uuid, text, text[]);
+
+create or replace function public.game_create_event(p_me uuid, p_title text, p_tasks text[], p_game text)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   v_title text;
   v_tasks text[];
+  v_game  text;
   v_id    uuid;
-  v_games text[] := array['ten', 'reaction', 'order', 'center'];
 begin
   perform public.game__player_ok(p_me);
   v_title := public.game__clean_title(p_title);
   v_tasks := public.game__clean_tasks(p_tasks);
+  v_game  := public.game__check_game(p_game);
   insert into game_events(title, game, created_by)
-  values (v_title, v_games[1 + floor(random() * cardinality(v_games))::int], p_me)
+  values (v_title, v_game, p_me)
   returning id into v_id;
   insert into game_tasks(event_id, ord, title)
   select v_id, t.ord, t.title from unnest(v_tasks) with ordinality as t(title, ord);
@@ -229,15 +224,17 @@ end;
 $$;
 
 -- 아무도 게임을 안 했을 때만 고칠 수 있어요
-create or replace function public.game_update_event(p_me uuid, p_event uuid, p_title text, p_tasks text[])
+create or replace function public.game_update_event(p_me uuid, p_event uuid, p_title text, p_tasks text[], p_game text)
 returns void language plpgsql security definer set search_path = public as $$
 declare
   v_title text;
   v_tasks text[];
+  v_game  text;
 begin
   perform public.game__player_ok(p_me);
   v_title := public.game__clean_title(p_title);
   v_tasks := public.game__clean_tasks(p_tasks);
+  v_game  := public.game__check_game(p_game);
   perform 1 from game_events where id = p_event for update;
   if not found then
     raise exception 'GAME_NO_EVENT' using errcode = 'P0001';
@@ -245,7 +242,7 @@ begin
   if exists (select 1 from game_scores where event_id = p_event) then
     raise exception 'GAME_STARTED' using errcode = 'P0001';
   end if;
-  update game_events set title = v_title where id = p_event;
+  update game_events set title = v_title, game = v_game where id = p_event;
   delete from game_tasks where event_id = p_event;
   insert into game_tasks(event_id, ord, title)
   select p_event, t.ord, t.title from unnest(v_tasks) with ordinality as t(title, ord);
@@ -326,17 +323,16 @@ revoke all on function public.game__advance(uuid)                          from 
 revoke all on function public.game__event_json(public.game_events, uuid)   from public, anon, authenticated;
 
 revoke all on function public.game_state(uuid)                                       from public, anon, authenticated;
-revoke all on function public.game_join(text)                                        from public, anon, authenticated;
-revoke all on function public.game_create_event(uuid, text, text[])                  from public, anon, authenticated;
-revoke all on function public.game_update_event(uuid, uuid, text, text[])            from public, anon, authenticated;
+revoke all on function public.game__check_game(text)                       from public, anon, authenticated;
+revoke all on function public.game_create_event(uuid, text, text[], text)            from public, anon, authenticated;
+revoke all on function public.game_update_event(uuid, uuid, text, text[], text)      from public, anon, authenticated;
 revoke all on function public.game_delete_event(uuid, uuid)                          from public, anon, authenticated;
 revoke all on function public.game_submit(uuid, uuid, double precision, jsonb)       from public, anon, authenticated;
 revoke all on function public.game_pick(uuid, uuid, uuid)                            from public, anon, authenticated;
 
 grant execute on function public.game_state(uuid)                                    to anon, authenticated;
-grant execute on function public.game_join(text)                                     to anon, authenticated;
-grant execute on function public.game_create_event(uuid, text, text[])               to anon, authenticated;
-grant execute on function public.game_update_event(uuid, uuid, text, text[])         to anon, authenticated;
+grant execute on function public.game_create_event(uuid, text, text[], text)         to anon, authenticated;
+grant execute on function public.game_update_event(uuid, uuid, text, text[], text)   to anon, authenticated;
 grant execute on function public.game_delete_event(uuid, uuid)                       to anon, authenticated;
 grant execute on function public.game_submit(uuid, uuid, double precision, jsonb)    to anon, authenticated;
 grant execute on function public.game_pick(uuid, uuid, uuid)                         to anon, authenticated;
